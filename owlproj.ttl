@@ -1,0 +1,1049 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "0ab0c235",
+   "metadata": {},
+   "source": [
+    "# Fundamentos da Web Semantica - Projeto fase 1 e fase 2\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "78bdc543",
+   "metadata": {},
+   "source": [
+    "## Introdução\n",
+    "\n",
+    "Este grupo tem como elementos: Tatiana Sousa, número: 60412 e Alice Carvalho, número: 53341\n",
+    "        \n",
+    "        O número de horas que cada um trabalhou nesta segunda parte do trabalho foi: 7 horas cada uma\n",
+    "        \n",
+    "Nesta cadeira de Fundamentos da Web Semantica, lecionada por André Falcão, foi-nos dado o trabalho para identificar os elementos principais da nossa data e construir os nossos própios triplos. Temos que identificar namespaces e usar common standartized namespaces, temos que também ser capazes de transformar a nossa data, adicionar à triple store. Estes objetivos tem que ser todos cumpridos com um data set sobre Opera.\n",
+    "\n",
+    "Para realizar este trabalho escolhemos que iriamos falar sobre compositores e uma obra que tenham composto, como também a nacionalidade deles e em que língua a obra foi composta."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "5e90ce03",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Requirement already satisfied: rdflib in c:\\users\\tatia\\anaconda3\\lib\\site-packages (6.2.0)\n",
+      "Requirement already satisfied: setuptools in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib) (61.2.0)\n",
+      "Requirement already satisfied: isodate in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib) (0.6.1)\n",
+      "Requirement already satisfied: pyparsing in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib) (3.0.4)\n",
+      "Requirement already satisfied: six in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from isodate->rdflib) (1.16.0)\n",
+      "Note: you may need to restart the kernel to use updated packages.\n"
+     ]
+    }
+   ],
+   "source": [
+    "pip install rdflib"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "ec977abc",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from rdflib import Graph, URIRef, RDF, Literal, BNode\n",
+    "from rdflib.namespace import FOAF, XSD, RDFS"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "aac482b4",
+   "metadata": {},
+   "source": [
+    "Definimos os nossos namespace para os compositores de opera"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "85b19cb6",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "@prefix co: <https://theoperadatabase.com/operas.html/composers#> .\n",
+      "@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n",
+      "\n",
+      "co:Enrico a foaf:Person ;\n",
+      "    foaf:based_near \"Italy\" ;\n",
+      "    foaf:name \"Enrico Abbate\" .\n",
+      "\n",
+      "co:Francisco a foaf:Person ;\n",
+      "    foaf:name \"Francisco Alvarenga\" .\n",
+      "\n",
+      "co:Georges a foaf:Person ;\n",
+      "    foaf:name \"Georges Bizet\" .\n",
+      "\n",
+      "co:Gratein a foaf:Person ;\n",
+      "    foaf:name \"Gratein-Nobert Barthe\" .\n",
+      "\n",
+      "co:Henri a foaf:Person ;\n",
+      "    foaf:name \"Henri Berton\" .\n",
+      "\n",
+      "co:Ikuma a foaf:Person ;\n",
+      "    foaf:name \"Ikuma Dan\" .\n",
+      "\n",
+      "co:Joan a foaf:Person ;\n",
+      "    foaf:name \"Joan Altisent\" .\n",
+      "\n",
+      "co:Junsang a foaf:Person ;\n",
+      "    foaf:name \"Junsang Bahk\" .\n",
+      "\n",
+      "co:Keith a foaf:Person ;\n",
+      "    foaf:name \"Keith Burstein\" .\n",
+      "\n",
+      "co:Mona a foaf:Person ;\n",
+      "    foaf:name \"Mona Mcburney\" .\n",
+      "\n",
+      "co:Onofrio a foaf:Person ;\n",
+      "    foaf:name \"Onofrio Altavilla\" .\n",
+      "\n",
+      "co:Rafael a foaf:Person ;\n",
+      "    foaf:name \"Rafael Aceves Y Lozano\" .\n",
+      "\n",
+      "co:Tan a foaf:Person ;\n",
+      "    foaf:name \"Tan Dun\" .\n",
+      "\n",
+      "co:Yasushi a foaf:Person ;\n",
+      "    foaf:name \"Yasushi Akutagawa\" .\n",
+      "\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "from rdflib import Namespace\n",
+    "\n",
+    "G=Graph()\n",
+    "co = Namespace(\"https://theoperadatabase.com/operas.html/composers#\")\n",
+    "vc = Namespace(\"http://www.w3.org/2006/vcard/ns#\")\n",
+    "\n",
+    "G.add((co.Enrico , RDF.type, FOAF.Person))\n",
+    "G.add((co.Enrico , FOAF.name, Literal(\"Enrico Abbate\")))\n",
+    "G.add((co.Enrico, FOAF.based_near, Literal(\"Italy\")))\n",
+    "G.add((co.Onofrio , RDF.type, FOAF.Person))\n",
+    "G.add((co.Onofrio, FOAF.name, Literal(\"Onofrio Altavilla\")))\n",
+    "G.add((co.Keith, RDF.type, FOAF.Person))\n",
+    "G.add((co.Keith, FOAF.name, Literal(\"Keith Burstein\")))\n",
+    "G.add((co.Mona , RDF.type, FOAF.Person))\n",
+    "G.add((co.Mona , FOAF.name, Literal(\"Mona Mcburney\")))\n",
+    "G.add((co.Tan , RDF.type, FOAF.Person))\n",
+    "G.add((co.Tan, FOAF.name, Literal(\"Tan Dun\")))\n",
+    "G.add((co.Gratein, RDF.type, FOAF.Person))\n",
+    "G.add((co.Gratein, FOAF.name, Literal(\"Gratein-Nobert Barthe\")))\n",
+    "G.add((co.Georges , RDF.type, FOAF.Person))\n",
+    "G.add((co.Georges , FOAF.name, Literal(\"Georges Bizet\")))\n",
+    "G.add((co.Henri , RDF.type, FOAF.Person))\n",
+    "G.add((co.Henri, FOAF.name, Literal(\"Henri Berton\")))\n",
+    "G.add((co.Junsang, RDF.type, FOAF.Person))\n",
+    "G.add((co.Junsang, FOAF.name, Literal(\"Junsang Bahk\")))\n",
+    "G.add((co.Yasushi , RDF.type, FOAF.Person))\n",
+    "G.add((co.Yasushi , FOAF.name, Literal(\"Yasushi Akutagawa\")))\n",
+    "G.add((co.Ikuma , RDF.type, FOAF.Person))\n",
+    "G.add((co.Ikuma, FOAF.name, Literal(\"Ikuma Dan\")))\n",
+    "G.add((co.Francisco, RDF.type, FOAF.Person))\n",
+    "G.add((co.Francisco, FOAF.name, Literal(\"Francisco Alvarenga\")))\n",
+    "G.add((co.Rafael , RDF.type, FOAF.Person))\n",
+    "G.add((co.Rafael , FOAF.name, Literal(\"Rafael Aceves Y Lozano\")))\n",
+    "G.add((co.Joan , RDF.type, FOAF.Person))\n",
+    "G.add((co.Joan, FOAF.name, Literal(\"Joan Altisent\")))\n",
+    "\n",
+    "\n",
+    "#Acrescentar based_near a todos as pessoas com o sitio onde nasceram para ver se conseguimos fazer a cena de \"compositor que nasceu em Italioa e retornar os valores\"\n",
+    "\n",
+    "\n",
+    "G.bind(\"foaf\", FOAF)\n",
+    "G.bind(\"co\", co)\n",
+    "\n",
+    "\n",
+    "print(G.serialize(format='n3')) \n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1f50b3c5",
+   "metadata": {},
+   "source": [
+    "## Inserir os dados que estão no ficheiro de csv\n",
+    "Decidimos que era importante num compositor saber a sua nacionalidade, a opera que ele compos e a lingua que escreveu essa obra, sendo que há compositores que escrevem na sua lingua materna e outros em linguas diferentes"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "fff12640",
+   "metadata": {
+    "scrolled": false
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "{'cid': 'cid0001', 'composer': 'Enrico_Abbate', 'nationality': 'Italian', 'operas': 'Gilberte', 'opera_language': 'Italian'}\n",
+      "{'cid': 'cid0002', 'composer': 'Onofrio_Altavilla', 'nationality': 'Italian', 'operas': 'Jancuccio', 'opera_language': 'Italian'}\n",
+      "{'cid': 'cid0003', 'composer': 'Keith_Burstein', 'nationality': 'British', 'operas': 'ManifestDestiny', 'opera_language': 'English'}\n",
+      "{'cid': 'cid0004', 'composer': 'Mona_McBurney', 'nationality': 'British', 'operas': 'TheDalmatian', 'opera_language': 'English'}\n",
+      "{'cid': 'cid0005', 'composer': 'Tan_Dun', 'nationality': 'Chinese', 'operas': 'PeonyPavilion', 'opera_language': 'English'}\n",
+      "{'cid': 'cid0006', 'composer': 'Gratien-Nobert_Barthe', 'nationality': 'French', 'operas': \"Lafianceed'Abydos\", 'opera_language': 'French'}\n",
+      "{'cid': 'cid0007', 'composer': 'Georges_Bizet', 'nationality': 'French', 'operas': 'DonProcopio', 'opera_language': 'Italian'}\n",
+      "{'cid': 'cid0008', 'composer': 'Henri_Berton', 'nationality': 'French', 'operas': \"Lechateaud'Urtuby\", 'opera_language': 'French'}\n",
+      "{'cid': 'cid0009', 'composer': 'Junsang_Bahk', 'nationality': 'Korean', 'operas': 'ChunhyangChon', 'opera_language': 'Korean'}\n",
+      "{'cid': 'cid0010', 'composer': 'Yasushi_Akutagawa', 'nationality': 'Japanese', 'operas': 'HiroshimanoOrufz(OrpheusinHiroshima)', 'opera_language': 'Japanese'}\n",
+      "{'cid': 'cid0011', 'composer': 'Ikuma_Dan', 'nationality': 'Japanese', 'operas': 'Takeru', 'opera_language': 'Japanese'}\n",
+      "{'cid': 'cid0012', 'composer': 'Francisco_Alvarenga', 'nationality': 'Portuguese', 'operas': 'Ocorsarionegro', 'opera_language': 'Portuguese'}\n",
+      "{'cid': 'cid0013', 'composer': 'Rafael_Aceves_y_Lozano', 'nationality': 'Spanish', 'operas': 'ElmancodeLepanto', 'opera_language': 'Spanish'}\n",
+      "{'cid': 'cid0014', 'composer': 'Joan_Altisent', 'nationality': 'Spanish', 'operas': 'Amunt!', 'opera_language': 'Catalan'}\n"
+     ]
+    }
+   ],
+   "source": [
+    "lines=open(\"composers.csv\", \"rt\").readlines()\n",
+    "\n",
+    "composers=[]\n",
+    "\n",
+    "for lin in lines[1:]:\n",
+    "    cid, composer, nationality, operas, opera_language=lin.split(\",\")\n",
+    "    composer={\"cid\": \"cid%04d\" % int(cid), \"composer\": composer.strip(), \"nationality\": nationality.strip(), \"operas\": operas.strip(), \n",
+    "          \"opera_language\": opera_language.strip()  }\n",
+    "    print(composer)\n",
+    "    composers.append(composer)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "87b5deee",
+   "metadata": {
+    "scrolled": false
+   },
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "@prefix co: <https://theoperadatabase.com/operas.html/composers#> .\n",
+      "@prefix foaf: <http://xmlns.com/foaf/0.1/> .\n",
+      "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Amunt!> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Amunt!\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#ChunhyangChon> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"ChunhyangChon\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#DonProcopio> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"DonProcopio\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#ElmancodeLepanto> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"ElmancodeLepanto\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Gilberte> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Gilberte\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#HiroshimanoOrufz(OrpheusinHiroshima)> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"HiroshimanoOrufz(OrpheusinHiroshima)\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Jancuccio> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Jancuccio\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Lafianceed'Abydos> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Lafianceed'Abydos\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Lechateaud'Urtuby> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Lechateaud'Urtuby\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#ManifestDestiny> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"ManifestDestiny\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Ocorsarionegro> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Ocorsarionegro\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#PeonyPavilion> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"PeonyPavilion\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#Takeru> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"Takeru\" .\n",
+      "\n",
+      "<https://theoperadatabase.com/operas.html/Operas#TheDalmatian> a <https://theoperadatabase.com/operas.html/Operas#Opera> ;\n",
+      "    rdfs:label \"TheDalmatian\" .\n",
+      "\n",
+      "co:Enrico a foaf:Person ;\n",
+      "    foaf:based_near \"Italy\" ;\n",
+      "    foaf:name \"Enrico Abbate\" .\n",
+      "\n",
+      "co:Francisco a foaf:Person ;\n",
+      "    foaf:name \"Francisco Alvarenga\" .\n",
+      "\n",
+      "co:Georges a foaf:Person ;\n",
+      "    foaf:name \"Georges Bizet\" .\n",
+      "\n",
+      "co:Gratein a foaf:Person ;\n",
+      "    foaf:name \"Gratein-Nobert Barthe\" .\n",
+      "\n",
+      "co:Henri a foaf:Person ;\n",
+      "    foaf:name \"Henri Berton\" .\n",
+      "\n",
+      "co:Ikuma a foaf:Person ;\n",
+      "    foaf:name \"Ikuma Dan\" .\n",
+      "\n",
+      "co:Joan a foaf:Person ;\n",
+      "    foaf:name \"Joan Altisent\" .\n",
+      "\n",
+      "co:Junsang a foaf:Person ;\n",
+      "    foaf:name \"Junsang Bahk\" .\n",
+      "\n",
+      "co:Keith a foaf:Person ;\n",
+      "    foaf:name \"Keith Burstein\" .\n",
+      "\n",
+      "co:Mona a foaf:Person ;\n",
+      "    foaf:name \"Mona Mcburney\" .\n",
+      "\n",
+      "co:Onofrio a foaf:Person ;\n",
+      "    foaf:name \"Onofrio Altavilla\" .\n",
+      "\n",
+      "co:Rafael a foaf:Person ;\n",
+      "    foaf:name \"Rafael Aceves Y Lozano\" .\n",
+      "\n",
+      "co:Tan a foaf:Person ;\n",
+      "    foaf:name \"Tan Dun\" .\n",
+      "\n",
+      "co:Yasushi a foaf:Person ;\n",
+      "    foaf:name \"Yasushi Akutagawa\" .\n",
+      "\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "#creating a namespace for this data type\n",
+    "\n",
+    "op = Namespace(\"https://theoperadatabase.com/operas.html/Operas#\")\n",
+    "\n",
+    "#creating set of unique operas\n",
+    "\n",
+    "uniq_operas={c[\"operas\"][0].upper()+c[\"operas\"][1:] for c in composers}\n",
+    "\n",
+    "for p in uniq_operas:\n",
+    "    operas = URIRef(op+p)\n",
+    "    G.add((operas, RDF.type, op.Opera))\n",
+    "    G.add((operas, RDFS.label, Literal(p)))\n",
+    "print(G.serialize(format='n3')) "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "6d037d10",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'op' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[1;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[1;31mNameError\u001b[0m                                 Traceback (most recent call last)",
+      "Input \u001b[1;32mIn [16]\u001b[0m, in \u001b[0;36m<cell line: 4>\u001b[1;34m()\u001b[0m\n\u001b[0;32m      1\u001b[0m \u001b[38;5;66;03m#Identify as an URI or literal all the elements in each row\u001b[39;00m\n\u001b[0;32m      2\u001b[0m \u001b[38;5;66;03m#For each table row add the discovered elements (cells) as triples (6 triples per table row)\u001b[39;00m\n\u001b[0;32m      4\u001b[0m \u001b[38;5;28;01mfor\u001b[39;00m c \u001b[38;5;129;01min\u001b[39;00m composers:\n\u001b[1;32m----> 5\u001b[0m     cid\u001b[38;5;241m=\u001b[39m URIRef(\u001b[43mop\u001b[49m\u001b[38;5;241m+\u001b[39mc[\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mcid\u001b[39m\u001b[38;5;124m\"\u001b[39m])\n\u001b[0;32m      6\u001b[0m     composer\u001b[38;5;241m=\u001b[39m URIRef(co\u001b[38;5;241m+\u001b[39mc[\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mcomposer\u001b[39m\u001b[38;5;124m\"\u001b[39m])\n\u001b[0;32m      7\u001b[0m     opr\u001b[38;5;241m=\u001b[39mc[\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124moperas\u001b[39m\u001b[38;5;124m\"\u001b[39m][\u001b[38;5;241m0\u001b[39m]\u001b[38;5;241m.\u001b[39mupper()\u001b[38;5;241m+\u001b[39mc[\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124moperas\u001b[39m\u001b[38;5;124m\"\u001b[39m][\u001b[38;5;241m1\u001b[39m:]\n",
+      "\u001b[1;31mNameError\u001b[0m: name 'op' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "#Identify as an URI or literal all the elements in each row\n",
+    "#For each table row add the discovered elements (cells) as triples (6 triples per table row)\n",
+    "\n",
+    "for c in composers:\n",
+    "    cid= URIRef(op+c[\"cid\"])\n",
+    "    composer= URIRef(co+c[\"composer\"])\n",
+    "    opr=c[\"operas\"][0].upper()+c[\"operas\"][1:]\n",
+    "    operas= URIRef(op+opr)\n",
+    "    nationality= Literal(c[\"nationality\"],datatype=XSD.string)\n",
+    "    opera_language= Literal(c[\"opera_language\"],datatype=XSD.string)\n",
+    "    G.add((cid, RDF.type, op.Composer))\n",
+    "    G.add((cid, op.composer, composer))\n",
+    "    G.add((cid, op.nationality, nationality))\n",
+    "    G.add((cid, op.operas, operas))\n",
+    "    G.add((cid, op.opera_language, opera_language))\n",
+    "    \n",
+    "G.bind(\"op\", op)\n",
+    "print(G.serialize(format='n3')) #.decode(\"utf-8\"))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "dcd4f8b5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "graph_data=G.serialize(format='turtle')\n",
+    "\n",
+    "#file is opened in binary mode for saving Unicode\n",
+    "fil=open(\"pj_1.ttl\", \"w\")\n",
+    "fil.write(graph_data)\n",
+    "fil.close()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "7073e46d",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'uniq_operas' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[1;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[1;31mNameError\u001b[0m                                 Traceback (most recent call last)",
+      "Input \u001b[1;32mIn [8]\u001b[0m, in \u001b[0;36m<cell line: 1>\u001b[1;34m()\u001b[0m\n\u001b[1;32m----> 1\u001b[0m \u001b[43muniq_operas\u001b[49m\n",
+      "\u001b[1;31mNameError\u001b[0m: name 'uniq_operas' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "uniq_operas"
+   ]
+  },
+  {
+   "cell_type": "raw",
+   "id": "8db742a2",
+   "metadata": {},
+   "source": [
+    "Sendo que estamos a seguir a TP03 como base para o nosso projeto, vimos que não conseguiamos retornar as operas, tivemos que criar o ficheiro ttl à mao através do bloco de notas, portanto não iremos fazer a parte do código onde temos que inserir os dados na tabela."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "df05c9f5",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Composer: Enrico Abbate\n",
+      "Composer: Onofrio Altavilla\n",
+      "Composer: Keith Burstein\n",
+      "Composer: Mona Mcburney\n",
+      "Composer: Tan Dun\n",
+      "Composer: Gratein-Nobert Barthe\n",
+      "Composer: Georges Bizet\n",
+      "Composer: Henri Berton\n",
+      "Composer: Junsang Bahk\n",
+      "Composer: Yasushi Akutagawa\n",
+      "Composer: Ikuma Dan\n",
+      "Composer: Francisco Alvarenga\n",
+      "Composer: Rafael Aceves Y Lozano\n",
+      "Composer: Joan Altisent\n"
+     ]
+    }
+   ],
+   "source": [
+    "qres = G.query(\n",
+    "    \"\"\"SELECT ?name\n",
+    "       WHERE {\n",
+    "          ?p a foaf:Person .\n",
+    "          ?p foaf:name ?name .\n",
+    "       }\"\"\")\n",
+    "\n",
+    "for row in qres: \n",
+    "    print(\"Composer: %s\" % row)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "5312eb56",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Composers who are Italian\n",
+    "\n",
+    "qres = G.query(\n",
+    "    \"\"\"SELECT ?name\n",
+    "       WHERE {\n",
+    "          ?p a foaf:Person .\n",
+    "          ?p foaf:name ?name .\n",
+    "          ?c foaf:composer ?p .\n",
+    "          ?c foaf:based_near foaf:Italy .\n",
+    "       }\"\"\")\n",
+    "\n",
+    "for row in qres:\n",
+    "    print(\"Composer: %s\" % row)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "66ac9887",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "Exception",
+     "evalue": "Unknown namespace prefix : op",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[1;31m---------------------------------------------------------------------------\u001b[0m",
+      "\u001b[1;31mException\u001b[0m                                 Traceback (most recent call last)",
+      "Input \u001b[1;32mIn [11]\u001b[0m, in \u001b[0;36m<cell line: 3>\u001b[1;34m()\u001b[0m\n\u001b[0;32m      1\u001b[0m \u001b[38;5;66;03m#Operas who were wrote in French\u001b[39;00m\n\u001b[1;32m----> 3\u001b[0m qres \u001b[38;5;241m=\u001b[39m \u001b[43mG\u001b[49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mquery\u001b[49m\u001b[43m(\u001b[49m\n\u001b[0;32m      4\u001b[0m \u001b[43m    \u001b[49m\u001b[38;5;124;43;03m\"\"\"SELECT ?name\u001b[39;49;00m\n\u001b[0;32m      5\u001b[0m \u001b[38;5;124;43;03m       WHERE {\u001b[39;49;00m\n\u001b[0;32m      6\u001b[0m \u001b[38;5;124;43;03m          ?p a foaf:Person .\u001b[39;49;00m\n\u001b[0;32m      7\u001b[0m \u001b[38;5;124;43;03m          ?p foaf:name ?name .\u001b[39;49;00m\n\u001b[0;32m      8\u001b[0m \u001b[38;5;124;43;03m          ?c op:uniq_operas ?p .\u001b[39;49;00m\n\u001b[0;32m      9\u001b[0m \u001b[38;5;124;43;03m          ?c op:opera_language op:French .\u001b[39;49;00m\n\u001b[0;32m     10\u001b[0m \u001b[38;5;124;43;03m       }\"\"\"\u001b[39;49;00m\u001b[43m)\u001b[49m\n\u001b[0;32m     12\u001b[0m \u001b[38;5;28;01mfor\u001b[39;00m row \u001b[38;5;129;01min\u001b[39;00m qres:\n\u001b[0;32m     13\u001b[0m     \u001b[38;5;28mprint\u001b[39m(\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mOpera: \u001b[39m\u001b[38;5;132;01m%s\u001b[39;00m\u001b[38;5;124m\"\u001b[39m \u001b[38;5;241m%\u001b[39m row)\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\graph.py:1389\u001b[0m, in \u001b[0;36mGraph.query\u001b[1;34m(self, query_object, processor, result, initNs, initBindings, use_store_provided, **kwargs)\u001b[0m\n\u001b[0;32m   1386\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;129;01mnot\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(processor, query\u001b[38;5;241m.\u001b[39mProcessor):\n\u001b[0;32m   1387\u001b[0m     processor \u001b[38;5;241m=\u001b[39m plugin\u001b[38;5;241m.\u001b[39mget(processor, query\u001b[38;5;241m.\u001b[39mProcessor)(\u001b[38;5;28mself\u001b[39m)\n\u001b[1;32m-> 1389\u001b[0m \u001b[38;5;28;01mreturn\u001b[39;00m result(processor\u001b[38;5;241m.\u001b[39mquery(query_object, initBindings, initNs, \u001b[38;5;241m*\u001b[39m\u001b[38;5;241m*\u001b[39mkwargs))\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\processor.py:78\u001b[0m, in \u001b[0;36mSPARQLProcessor.query\u001b[1;34m(self, strOrQuery, initBindings, initNs, base, DEBUG)\u001b[0m\n\u001b[0;32m     76\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;129;01mnot\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(strOrQuery, Query):\n\u001b[0;32m     77\u001b[0m     parsetree \u001b[38;5;241m=\u001b[39m parseQuery(strOrQuery)\n\u001b[1;32m---> 78\u001b[0m     query \u001b[38;5;241m=\u001b[39m \u001b[43mtranslateQuery\u001b[49m\u001b[43m(\u001b[49m\u001b[43mparsetree\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mbase\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43minitNs\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m     79\u001b[0m \u001b[38;5;28;01melse\u001b[39;00m:\n\u001b[0;32m     80\u001b[0m     query \u001b[38;5;241m=\u001b[39m strOrQuery\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:870\u001b[0m, in \u001b[0;36mtranslateQuery\u001b[1;34m(q, base, initNs)\u001b[0m\n\u001b[0;32m    867\u001b[0m prologue \u001b[38;5;241m=\u001b[39m translatePrologue(q[\u001b[38;5;241m0\u001b[39m], base, initNs)\n\u001b[0;32m    869\u001b[0m \u001b[38;5;66;03m# absolutize/resolve prefixes\u001b[39;00m\n\u001b[1;32m--> 870\u001b[0m q[\u001b[38;5;241m1\u001b[39m] \u001b[38;5;241m=\u001b[39m \u001b[43mtraverse\u001b[49m\u001b[43m(\u001b[49m\n\u001b[0;32m    871\u001b[0m \u001b[43m    \u001b[49m\u001b[43mq\u001b[49m\u001b[43m[\u001b[49m\u001b[38;5;241;43m1\u001b[39;49m\u001b[43m]\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[38;5;241;43m=\u001b[39;49m\u001b[43mfunctools\u001b[49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mpartial\u001b[49m\u001b[43m(\u001b[49m\u001b[43mtranslatePName\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mprologue\u001b[49m\u001b[38;5;241;43m=\u001b[39;49m\u001b[43mprologue\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    872\u001b[0m \u001b[43m\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    874\u001b[0m P, PV \u001b[38;5;241m=\u001b[39m translate(q[\u001b[38;5;241m1\u001b[39m])\n\u001b[0;32m    875\u001b[0m datasetClause \u001b[38;5;241m=\u001b[39m q[\u001b[38;5;241m1\u001b[39m]\u001b[38;5;241m.\u001b[39mdatasetClause\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:455\u001b[0m, in \u001b[0;36mtraverse\u001b[1;34m(tree, visitPre, visitPost, complete)\u001b[0m\n\u001b[0;32m    448\u001b[0m \u001b[38;5;124;03m\"\"\"\u001b[39;00m\n\u001b[0;32m    449\u001b[0m \u001b[38;5;124;03mTraverse tree, visit each node with visit function\u001b[39;00m\n\u001b[0;32m    450\u001b[0m \u001b[38;5;124;03mvisit function may raise StopTraversal to stop traversal\u001b[39;00m\n\u001b[0;32m    451\u001b[0m \u001b[38;5;124;03mif complete!=None, it is returned on complete traversal,\u001b[39;00m\n\u001b[0;32m    452\u001b[0m \u001b[38;5;124;03motherwise the transformed tree is returned\u001b[39;00m\n\u001b[0;32m    453\u001b[0m \u001b[38;5;124;03m\"\"\"\u001b[39;00m\n\u001b[0;32m    454\u001b[0m \u001b[38;5;28;01mtry\u001b[39;00m:\n\u001b[1;32m--> 455\u001b[0m     r \u001b[38;5;241m=\u001b[39m \u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mtree\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    456\u001b[0m     \u001b[38;5;28;01mif\u001b[39;00m complete \u001b[38;5;129;01mis\u001b[39;00m \u001b[38;5;129;01mnot\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m:\n\u001b[0;32m    457\u001b[0m         \u001b[38;5;28;01mreturn\u001b[39;00m complete\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:412\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    410\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, CompValue):\n\u001b[0;32m    411\u001b[0m     \u001b[38;5;28;01mfor\u001b[39;00m k, val \u001b[38;5;129;01min\u001b[39;00m e\u001b[38;5;241m.\u001b[39mitems():\n\u001b[1;32m--> 412\u001b[0m         e[k] \u001b[38;5;241m=\u001b[39m \u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mval\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    414\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    415\u001b[0m _e \u001b[38;5;241m=\u001b[39m visitPost(e)  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:412\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    410\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, CompValue):\n\u001b[0;32m    411\u001b[0m     \u001b[38;5;28;01mfor\u001b[39;00m k, val \u001b[38;5;129;01min\u001b[39;00m e\u001b[38;5;241m.\u001b[39mitems():\n\u001b[1;32m--> 412\u001b[0m         e[k] \u001b[38;5;241m=\u001b[39m \u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mval\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    414\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    415\u001b[0m _e \u001b[38;5;241m=\u001b[39m visitPost(e)  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [_traverse(x, visitPre, visitPost) \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m<listcomp>\u001b[1;34m(.0)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [\u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mx\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "    \u001b[1;31m[... skipping similar frames: _traverse at line 412 (1 times)]\u001b[0m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [_traverse(x, visitPre, visitPost) \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m<listcomp>\u001b[1;34m(.0)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [\u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mx\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "    \u001b[1;31m[... skipping similar frames: <listcomp> at line 405 (2 times), _traverse at line 405 (2 times), _traverse at line 412 (2 times)]\u001b[0m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [_traverse(x, visitPre, visitPost) \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:405\u001b[0m, in \u001b[0;36m<listcomp>\u001b[1;34m(.0)\u001b[0m\n\u001b[0;32m    402\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m\n\u001b[0;32m    404\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, (\u001b[38;5;28mlist\u001b[39m, ParseResults)):\n\u001b[1;32m--> 405\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m [\u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mx\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m e]\n\u001b[0;32m    406\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    407\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, \u001b[38;5;28mtuple\u001b[39m):  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:412\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    410\u001b[0m \u001b[38;5;28;01melif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(e, CompValue):\n\u001b[0;32m    411\u001b[0m     \u001b[38;5;28;01mfor\u001b[39;00m k, val \u001b[38;5;129;01min\u001b[39;00m e\u001b[38;5;241m.\u001b[39mitems():\n\u001b[1;32m--> 412\u001b[0m         e[k] \u001b[38;5;241m=\u001b[39m \u001b[43m_traverse\u001b[49m\u001b[43m(\u001b[49m\u001b[43mval\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPre\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mvisitPost\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    414\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[0;32m    415\u001b[0m _e \u001b[38;5;241m=\u001b[39m visitPost(e)  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:415\u001b[0m, in \u001b[0;36m_traverse\u001b[1;34m(e, visitPre, visitPost)\u001b[0m\n\u001b[0;32m    412\u001b[0m         e[k] \u001b[38;5;241m=\u001b[39m _traverse(val, visitPre, visitPost)\n\u001b[0;32m    414\u001b[0m \u001b[38;5;66;03m# type error: Statement is unreachable\u001b[39;00m\n\u001b[1;32m--> 415\u001b[0m _e \u001b[38;5;241m=\u001b[39m \u001b[43mvisitPost\u001b[49m\u001b[43m(\u001b[49m\u001b[43me\u001b[49m\u001b[43m)\u001b[49m  \u001b[38;5;66;03m# type: ignore[unreachable]\u001b[39;00m\n\u001b[0;32m    416\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m _e \u001b[38;5;129;01mis\u001b[39;00m \u001b[38;5;129;01mnot\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m:\n\u001b[0;32m    417\u001b[0m     \u001b[38;5;28;01mreturn\u001b[39;00m _e\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\algebra.py:189\u001b[0m, in \u001b[0;36mtranslatePName\u001b[1;34m(p, prologue)\u001b[0m\n\u001b[0;32m    187\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(p, CompValue):\n\u001b[0;32m    188\u001b[0m     \u001b[38;5;28;01mif\u001b[39;00m p\u001b[38;5;241m.\u001b[39mname \u001b[38;5;241m==\u001b[39m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mpname\u001b[39m\u001b[38;5;124m\"\u001b[39m:\n\u001b[1;32m--> 189\u001b[0m         \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[43mprologue\u001b[49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mabsolutize\u001b[49m\u001b[43m(\u001b[49m\u001b[43mp\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    190\u001b[0m     \u001b[38;5;28;01mif\u001b[39;00m p\u001b[38;5;241m.\u001b[39mname \u001b[38;5;241m==\u001b[39m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mliteral\u001b[39m\u001b[38;5;124m\"\u001b[39m:\n\u001b[0;32m    191\u001b[0m         \u001b[38;5;66;03m# type error: Argument \"datatype\" to \"Literal\" has incompatible type \"Union[CompValue, str, None]\"; expected \"Optional[str]\"\u001b[39;00m\n\u001b[0;32m    192\u001b[0m         \u001b[38;5;28;01mreturn\u001b[39;00m Literal(\n\u001b[0;32m    193\u001b[0m             p\u001b[38;5;241m.\u001b[39mstring, lang\u001b[38;5;241m=\u001b[39mp\u001b[38;5;241m.\u001b[39mlang, datatype\u001b[38;5;241m=\u001b[39mprologue\u001b[38;5;241m.\u001b[39mabsolutize(p\u001b[38;5;241m.\u001b[39mdatatype)  \u001b[38;5;66;03m# type: ignore[arg-type]\u001b[39;00m\n\u001b[0;32m    194\u001b[0m         )\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\sparql.py:412\u001b[0m, in \u001b[0;36mPrologue.absolutize\u001b[1;34m(self, iri)\u001b[0m\n\u001b[0;32m    410\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(iri, CompValue):\n\u001b[0;32m    411\u001b[0m     \u001b[38;5;28;01mif\u001b[39;00m iri\u001b[38;5;241m.\u001b[39mname \u001b[38;5;241m==\u001b[39m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mpname\u001b[39m\u001b[38;5;124m\"\u001b[39m:\n\u001b[1;32m--> 412\u001b[0m         \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;43mself\u001b[39;49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mresolvePName\u001b[49m\u001b[43m(\u001b[49m\u001b[43miri\u001b[49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mprefix\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43miri\u001b[49m\u001b[38;5;241;43m.\u001b[39;49m\u001b[43mlocalname\u001b[49m\u001b[43m)\u001b[49m\n\u001b[0;32m    413\u001b[0m     \u001b[38;5;28;01mif\u001b[39;00m iri\u001b[38;5;241m.\u001b[39mname \u001b[38;5;241m==\u001b[39m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mliteral\u001b[39m\u001b[38;5;124m\"\u001b[39m:\n\u001b[0;32m    414\u001b[0m         \u001b[38;5;66;03m# type error: Argument \"datatype\" to \"Literal\" has incompatible type \"Union[CompValue, Identifier, None]\"; expected \"Optional[str]\"\u001b[39;00m\n\u001b[0;32m    415\u001b[0m         \u001b[38;5;28;01mreturn\u001b[39;00m Literal(\n\u001b[0;32m    416\u001b[0m             iri\u001b[38;5;241m.\u001b[39mstring, lang\u001b[38;5;241m=\u001b[39miri\u001b[38;5;241m.\u001b[39mlang, datatype\u001b[38;5;241m=\u001b[39m\u001b[38;5;28mself\u001b[39m\u001b[38;5;241m.\u001b[39mabsolutize(iri\u001b[38;5;241m.\u001b[39mdatatype)  \u001b[38;5;66;03m# type: ignore[arg-type]\u001b[39;00m\n\u001b[0;32m    417\u001b[0m         )\n",
+      "File \u001b[1;32m~\\anaconda3\\lib\\site-packages\\rdflib\\plugins\\sparql\\sparql.py:394\u001b[0m, in \u001b[0;36mPrologue.resolvePName\u001b[1;34m(self, prefix, localname)\u001b[0m\n\u001b[0;32m    392\u001b[0m ns \u001b[38;5;241m=\u001b[39m \u001b[38;5;28mself\u001b[39m\u001b[38;5;241m.\u001b[39mnamespace_manager\u001b[38;5;241m.\u001b[39mstore\u001b[38;5;241m.\u001b[39mnamespace(prefix \u001b[38;5;129;01mor\u001b[39;00m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124m\"\u001b[39m)\n\u001b[0;32m    393\u001b[0m \u001b[38;5;28;01mif\u001b[39;00m ns \u001b[38;5;129;01mis\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m:\n\u001b[1;32m--> 394\u001b[0m     \u001b[38;5;28;01mraise\u001b[39;00m \u001b[38;5;167;01mException\u001b[39;00m(\u001b[38;5;124m\"\u001b[39m\u001b[38;5;124mUnknown namespace prefix : \u001b[39m\u001b[38;5;132;01m%s\u001b[39;00m\u001b[38;5;124m\"\u001b[39m \u001b[38;5;241m%\u001b[39m prefix)\n\u001b[0;32m    395\u001b[0m \u001b[38;5;28;01mreturn\u001b[39;00m URIRef(ns \u001b[38;5;241m+\u001b[39m (localname \u001b[38;5;129;01mor\u001b[39;00m \u001b[38;5;124m\"\u001b[39m\u001b[38;5;124m\"\u001b[39m))\n",
+      "\u001b[1;31mException\u001b[0m: Unknown namespace prefix : op"
+     ]
+    }
+   ],
+   "source": [
+    "#Operas who were wrote in French\n",
+    "\n",
+    "qres = G.query(\n",
+    "    \"\"\"SELECT ?name\n",
+    "       WHERE {\n",
+    "          ?p a foaf:Person .\n",
+    "          ?p foaf:name ?name .\n",
+    "          ?c op:uniq_operas ?p .\n",
+    "          ?c op:opera_language op:French .\n",
+    "       }\"\"\")\n",
+    "\n",
+    "for row in qres:\n",
+    "    print(\"Opera: %s\" % row)\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "56ecd62f",
+   "metadata": {},
+   "source": [
+    "# Critical Assessment\n",
+    "\n",
+    "Para começar, o nosso maior problema foi identificar o que realmente fazer no nosso trabalho e como usar o tema de Opera para a plicar neste projeto, depois de alguma deliberação, decidimos pegar inspiração na TP03 e fazer o trabalho à volta disso.\n",
+    "Até adicionar os ficheiro CVS no nosso trabalho, tudo correu bem porém, quando fomos adicionar novos recursos, neste caso os nomes das operas (porque queriamos comprovar que tal compositor, compôs x opera) foi um caos total. Seguimos a TP03 mas estava a dar erros enormes e os quais nós não conseguiamos resolver. Dizia que as URIs eram inválidas ou que [\"operas\"] devia ser um integer, também que nao conseguia fazer o serialize e muitos mais. Chegamos à conclusão que não tinhamos um ficheiro .ttl e até agora não sabemos se esse ficheiro é criado à parte do trabalho ou se é feito como indicamos mais acima em supostamente deviamos adicionar a tabela. Quando criamos o ficheiro no bloco de notas e associamos à nossa pasta, deu tudo certo e conseguimos colocar as nossas Operas como labels, porém, tivemos que meter os nomes das Operas sem espaço entre si porque dava erro.\n",
+    "\n",
+    "Outro problema que nos surgiu foi a representação gráfica do nosso dataset, já em aula o nosso computador não conseguiu realizar essa parte e agora para este trabalho também não conseguimos ter essa feature.\n",
+    "\n",
+    "Passando para o próximo problema, foi as querys. Conseguimos executar muito bem a query para demonstrar os compositores porém quando foi para mostrar o nome das obras que esses mesmos compositores fizeram, não sei se é por falta de conhecimento na linguagem ou se não estavamos a executar bem o código, a verdade é que, mais uma vez, aparecia que estavamos com erros, então simplesmente decidimos retirar esse parametro do nosso trabalho."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "37be7899",
+   "metadata": {},
+   "source": [
+    "# Parte 2\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "4f64fa74",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Requirement already satisfied: owlrl in c:\\users\\tatia\\anaconda3\\lib\\site-packages (6.0.2)\n",
+      "Requirement already satisfied: rdflib>=6.0.2 in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from owlrl) (6.2.0)\n",
+      "Requirement already satisfied: setuptools in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib>=6.0.2->owlrl) (61.2.0)\n",
+      "Requirement already satisfied: isodate in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib>=6.0.2->owlrl) (0.6.1)\n",
+      "Requirement already satisfied: pyparsing in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from rdflib>=6.0.2->owlrl) (3.0.4)\n",
+      "Requirement already satisfied: six in c:\\users\\tatia\\anaconda3\\lib\\site-packages (from isodate->rdflib>=6.0.2->owlrl) (1.16.0)\n"
+     ]
+    }
+   ],
+   "source": [
+    "!pip install owlrl"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7ab9654e",
+   "metadata": {},
+   "source": [
+    "Identificar todos os nossos compositores como OperaComposer usando OWL"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "6325ce99",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "@prefix : <https://theoperadatabase.com/operas.html/composers#> .\n",
+      "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n",
+      "\n",
+      ":Enrico a :OperaComposer .\n",
+      "\n",
+      ":Francisco a :OperaComposer .\n",
+      "\n",
+      ":Georges a :OperaComposer .\n",
+      "\n",
+      ":Gratien a :OperaComposer .\n",
+      "\n",
+      ":Henri a :OperaComposer .\n",
+      "\n",
+      ":Ikuma a :OperaComposer .\n",
+      "\n",
+      ":Joan a :OperaComposer .\n",
+      "\n",
+      ":Junsang a :OperaComposer .\n",
+      "\n",
+      ":Keith a :OperaComposer .\n",
+      "\n",
+      ":Mona a :OperaComposer .\n",
+      "\n",
+      ":Onofrio a :OperaComposer .\n",
+      "\n",
+      ":Rafael a :OperaComposer .\n",
+      "\n",
+      ":Tan a :OperaComposer .\n",
+      "\n",
+      ":Yasushi a :OperaComposer .\n",
+      "\n",
+      ":Composer rdfs:subClassOf :Artist .\n",
+      "\n",
+      ":OperaComposer rdfs:subClassOf :Composer .\n",
+      "\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "from rdflib import Graph\n",
+    "import rdflib\n",
+    "import owlrl\n",
+    "from rdflib import RDFS\n",
+    "g = rdflib.Graph()\n",
+    "\n",
+    "com = rdflib.Namespace('https://theoperadatabase.com/operas.html/composers#')\n",
+    "g.bind('', com)\n",
+    "g.bind('rdfs', RDFS)\n",
+    "\n",
+    "g.update(\"\"\"\n",
+    "PREFIX com: <https://theoperadatabase.com/operas.html/composers#>\n",
+    "PREFIX owl: <http://www.w3.org/2002/07/owl#>\n",
+    "INSERT DATA {\n",
+    "    com:Enrico a com:OperaComposer .\n",
+    "    com:Onofrio a com:OperaComposer .\n",
+    "    com:Keith a com:OperaComposer .\n",
+    "    com:Mona a com:OperaComposer .\n",
+    "    com:Tan a com:OperaComposer .\n",
+    "    com:Gratien a com:OperaComposer .\n",
+    "    com:Georges a com:OperaComposer .\n",
+    "    com:Henri a com:OperaComposer .\n",
+    "    com:Junsang a com:OperaComposer .\n",
+    "    com:Yasushi a com:OperaComposer .\n",
+    "    com:Ikuma a com:OperaComposer .\n",
+    "    com:Francisco a com:OperaComposer .\n",
+    "    com:Rafael a com:OperaComposer .\n",
+    "    com:Joan a com:OperaComposer .\n",
+    "    com:OperaComposer rdfs:subClassOf com:Composer .\n",
+    "    com:Composer rdfs:subClassOf com:Artist .\n",
+    "}\"\"\")\n",
+    "\n",
+    "print(g.serialize(format=\"turtle\"))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dbf9308f",
+   "metadata": {},
+   "source": [
+    "Implementamos a regra de que um um compositor de Opera é um Compositor e que por sua vez, é um Artista."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0a5ed832",
+   "metadata": {},
+   "source": [
+    "Agora decidimos testar a nossa informação com o RDFS reasoner e ver as informações básicas que temos no nosso trabalho"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "6566d2c8",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "rdfs = owlrl.RDFSClosure.RDFS_Semantics(g, False, False, False)\n",
+    "rdfs.closure()\n",
+    "rdfs.flush_stored_triples()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c0e23a5a",
+   "metadata": {},
+   "source": [
+    "Ver se a \"Tatiana\" é uma artista"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "5ae9d4db",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Result: False\n"
+     ]
+    }
+   ],
+   "source": [
+    "b = g.query(\"\"\"\n",
+    "PREFIX com: <https://theoperadatabase.com/operas.html/composers#>\n",
+    "ASK {\n",
+    "    com:Tatiana a com:Artist .\n",
+    "} \n",
+    "\"\"\")\n",
+    "print('Result: ' + str(b.askAnswer))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d225dfbb",
+   "metadata": {},
+   "source": [
+    "Como esperado, retornou falso porque não temos informação de que a Tatiana é uma artista. Agora vamos verificar com uma pessoa que deva retornar verdadeiro\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "a95055d8",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Result: True\n"
+     ]
+    }
+   ],
+   "source": [
+    "b = g.query(\"\"\"\n",
+    "PREFIX com: <https://theoperadatabase.com/operas.html/composers#>\n",
+    "ASK {\n",
+    "    com:Mona a com:Artist .\n",
+    "} \n",
+    "\"\"\")\n",
+    "print('Result: ' + str(b.askAnswer))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "af19f940",
+   "metadata": {},
+   "source": [
+    "Agora usar a Mona que já sabemos que é uma artista e perguntar se ela é uma Dancer, o esperado é retornar False."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "45401fa0",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Result: False\n"
+     ]
+    }
+   ],
+   "source": [
+    "b = g.query(\"\"\"\n",
+    "PREFIX com: <https://theoperadatabase.com/operas.html/composers#>\n",
+    "ASK {\n",
+    "    com:Mona a com:Dancer .\n",
+    "} \n",
+    "\"\"\")\n",
+    "print('Result: ' + str(b.askAnswer))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "7e31efec",
+   "metadata": {},
+   "source": [
+    "Mostrar o Grafo"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "e57bd092",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "@prefix : <https://theoperadatabase.com/operas.html/composers#> .\n",
+      "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n",
+      "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n",
+      "\n",
+      ":Enrico a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Francisco a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Georges a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Gratien a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Henri a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Ikuma a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Joan a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Junsang a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Keith a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Mona a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Onofrio a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Rafael a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Tan a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      ":Yasushi a rdfs:Resource,\n",
+      "        :Artist,\n",
+      "        :Composer,\n",
+      "        :OperaComposer .\n",
+      "\n",
+      "rdf:type a rdf:Property ;\n",
+      "    rdfs:subPropertyOf rdf:type .\n",
+      "\n",
+      "rdfs:subClassOf a rdf:Property ;\n",
+      "    rdfs:subPropertyOf rdfs:subClassOf .\n",
+      "\n",
+      "rdfs:subPropertyOf a rdf:Property ;\n",
+      "    rdfs:subPropertyOf rdfs:subPropertyOf .\n",
+      "\n",
+      ":OperaComposer a rdfs:Resource ;\n",
+      "    rdfs:subClassOf :Artist,\n",
+      "        :Composer .\n",
+      "\n",
+      ":Composer a rdfs:Resource ;\n",
+      "    rdfs:subClassOf :Artist .\n",
+      "\n",
+      ":Artist a rdfs:Resource .\n",
+      "\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(g.serialize(format=\"turtle\"))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "5508e092",
+   "metadata": {},
+   "source": [
+    "Definir as obras que os compositores escreveram usando o ficheiro owlproj.ttl"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "ea1c6d9d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "@prefix opr: <https://theoperadatabase.com/operas.html/Operas#> .\n",
+      "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n",
+      "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n",
+      "\n",
+      "opr:Enrico opr:writes opr:Gilberte .\n",
+      "\n",
+      "opr:Francisco opr:writes opr:Ocarsarionegro .\n",
+      "\n",
+      "opr:Gratien opr:writes opr:LafianceedAbydos .\n",
+      "\n",
+      "opr:Henri opr:writes opr:LechateaudUrtuby .\n",
+      "\n",
+      "opr:Ikuma opr:writes opr:Takeru .\n",
+      "\n",
+      "opr:Joan opr:writes opr:Amunt .\n",
+      "\n",
+      "opr:Junsang opr:writes opr:ChunhyangChon .\n",
+      "\n",
+      "opr:Keith opr:writes opr:ManifestDestiny .\n",
+      "\n",
+      "opr:Mona opr:writes opr:TheDalmatian .\n",
+      "\n",
+      "opr:Onorio opr:writes opr:Jancuccio .\n",
+      "\n",
+      "opr:OperaComposer a owl:Class ;\n",
+      "    rdfs:subClassOf opr:Person .\n",
+      "\n",
+      "opr:Rafael opr:writes opr:ElmancodeLepanto .\n",
+      "\n",
+      "opr:Tan opr:writes opr:PeonyPavilion .\n",
+      "\n",
+      "opr:Yaushi opr:writes opr:HiroshimanoOrufz .\n",
+      "\n",
+      "opr:writes rdfs:domain opr:Person ;\n",
+      "    rdfs:range opr:Opera .\n",
+      "\n",
+      "opr:Opera a owl:Class .\n",
+      "\n",
+      "opr:Person a owl:Class .\n",
+      "\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "g = Graph()\n",
+    "g.parse(\"owlproj.ttl\", format=\"turtle\")\n",
+    "print(g.serialize(format=\"turtle\"))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "819b388b",
+   "metadata": {},
+   "source": [
+    "# Critical Assessment\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "ac984182",
+   "metadata": {},
+   "source": [
+    "Começamos por fazer o nosso trabalho aqui no Jupyter Notebook, implementando o OWL ao que já se encontrava feito no nosso trabalho. Não foram encontradas dificuldades a realizar esta parte do trabalho. A modelagem foi simples e sem erros.\n",
+    "Ao implementar o nosso trabalho em Protege, começaram a surgir alguns erros. Conseguimos modelar os dados em classes e propriedades (implementamos o mesmo que fizemos aqui no Jupyter Notebook), porém, não conseguimos adicionar literais pois dava um error de que não existiam. Um dos exemplos dos erros foi quando tentamos relacionar a nacionalidade de um dos compositores que é Italiano, o Protege dava erro e não conseguimos fazer essa relação.\n",
+    "Tentamos ver soluções na Internet mas o resultado foi o mesmo e não conseguimos implementar tudo o que queriamos.\n",
+    "\n",
+    "\n",
+    "\n",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0fcdc49f",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.9.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

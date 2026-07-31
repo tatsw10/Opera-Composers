@@ -1,0 +1,26 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix opr:    <https://theoperadatabase.com/operas.html/Operas#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+opr:Person a owl:Class .
+opr:Opera a owl:Class .
+opr:writes rdfs:domain opr:Person .
+opr:writes rdfs:range opr:Opera . 
+
+opr:OperaComposer a owl:Class;
+            rdfs:subClassOf opr:Person .
+            
+
+opr:Onorio opr:writes opr:Jancuccio .
+opr:Enrico opr:writes opr:Gilberte .
+opr:Keith opr:writes opr:ManifestDestiny .
+opr:Mona opr:writes opr:TheDalmatian .
+opr:Tan opr:writes opr:PeonyPavilion .
+opr:Gratien opr:writes opr:LafianceedAbydos .
+opr:Henri opr:writes opr:LechateaudUrtuby .
+opr:Junsang opr:writes opr:ChunhyangChon .
+opr:Yaushi opr:writes opr:HiroshimanoOrufz .
+opr:Ikuma opr:writes opr:Takeru .
+opr:Francisco opr:writes opr:Ocarsarionegro .
+opr:Rafael opr:writes opr:ElmancodeLepanto .
+opr:Joan opr:writes opr:Amunt .
